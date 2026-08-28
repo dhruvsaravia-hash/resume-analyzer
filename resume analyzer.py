@@ -1,3 +1,7 @@
+import re
+
+import pdfplumber
+
 print("--- Resume Analyzer ---")
 skills = [
     "Python",
@@ -13,29 +17,63 @@ skills = [
     "docker",
     "AWS",
     "Machine Learning",
-    "data structures",
     "flask", 
-    "API"
+    "API",
+    "HTML",
+    "CSS",
+    "React",
+    "Node.js",
+    "Express.js",
+    "Django",
+    "Kubernetes",
+    "TensorFlow",
+    "PyTorch",
+    "Pandas",
+    "NumPy",
+    "Matplotlib",
+    "Seaborn",
+    "Scikit-learn",
+    "Natural Language Processing",
+    "Computer Vision",
+    "Deep Learning",
 ]
 
-resume = input("please enter your resume: ")
+skill_aliases = {
+    "Python": ["Python", "python"],
+    "API": ["API", "api"],
+    "DSA": ["DSA", "dsa", "Data Structures and Algorithms", "Data Structures"],
+    "Machine Learning": ["Machine Learning", "machine learning", "ML"],
+    "Flask": ["flask", "Flask", "Flask Framework"],
+    "data structures": ["data structures", "Data Structures"],
+}
 
-job_description = "We need someone with Python, Java, Git, Flask, API"
+def extract_resume_text(filename):
+    resume_text=""
+    with pdfplumber.open(filename) as pdf:
+        for page in pdf.pages:
+            text = page.extract_text()
+        
+            if text:
+                resume_text += text + '\n'
+            
+    return resume_text    
 
-def find_resume_skills():
-    
-    print("Resume Skills: ")
-    for skill in skills:
-        if skill.lower() in resume.lower():
-            print(skill)
+resume_text = extract_resume_text("Dhruv resume.pdf")
+job_description = input("Enter the job description: ")
+
+def skill_found(skill, text):
+    aliases = skill_aliases.get(skill, [skill])
+    for alias in aliases:
+        pattern = r'\b' + re.escape(alias) + r'\b'
+        if re.search(pattern, text, re.IGNORECASE):
+            return True
+    return False
 
 def find_job_skills():
     
-    job_skills = []
-    print("Job Description: ")     
+    job_skills = []     
     for skill in skills:    
-        if skill.lower() in job_description.lower():   
-            print(skill) 
+        if skill_found(skill, job_description):
             job_skills.append(skill)
     return job_skills        
 
@@ -43,7 +81,7 @@ def find_matching_skills():
     matched_skills = []
 
     for skill in skills:
-        if skill.lower() in resume.lower() and skill.lower() in job_description.lower():
+        if skill_found(skill, job_description) and skill_found(skill, resume_text):
             matched_skills.append(skill)
         
     return matched_skills         
@@ -53,7 +91,7 @@ def find_unmatched_skills():
     unmatched_skills = []
 
     for skill in skills:
-        if skill.lower() in job_description.lower() and skill.lower() not in resume.lower():
+        if skill_found(skill, job_description) and not skill_found(skill, resume_text):
             unmatched_skills.append(skill)
 
     return unmatched_skills       
@@ -65,16 +103,15 @@ def calculate_match_percentage():
     match = find_matching_skills()
     find = find_job_skills()  
     
-    print(match)
-    print(find)
+
     if len(find)==0:
         print("no job found")
         return 0 
-    match_percentage = ((len(match) / len(find)) * 100)    
-    print(f"Your resume is {match_percentage} % in favour of job description.")
+    match_percentage = ((len(match) / len(find)) * 100)
+    return match_percentage
     
-find_resume_skills()
-find_job_skills()    
-find_matching_skills()
-find_unmatched_skills()    
-calculate_match_percentage()    
+
+print(f"Job Skills: {find_job_skills()}")
+print(f"Matched Skills: {find_matching_skills()}")
+print(f"Unmatched Skills: {find_unmatched_skills()}")
+print(f"Resume Match Percentage: {calculate_match_percentage():.2f}%")
