@@ -2,6 +2,9 @@ import re
 
 import pdfplumber
 
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
 print("--- Resume Analyzer ---")
 skills = [
     "Python",
@@ -61,6 +64,13 @@ def extract_resume_text(filename):
 resume_text = extract_resume_text("Dhruv resume.pdf")
 job_description = input("Enter the job description: ")
 
+def calculate_nlp_similarity():
+    vectorizer = TfidfVectorizer()
+    documents = [resume_text, job_description]
+    vectors = vectorizer.fit_transform(documents)
+    similarity = cosine_similarity(vectors[0], vectors[1])
+    return similarity[0][0]*100
+
 def skill_found(skill, text):
     aliases = skill_aliases.get(skill, [skill])
     for alias in aliases:
@@ -114,4 +124,5 @@ def calculate_match_percentage():
 print(f"Job Skills: {find_job_skills()}")
 print(f"Matched Skills: {find_matching_skills()}")
 print(f"Unmatched Skills: {find_unmatched_skills()}")
+print(f"NLP Similarity: {calculate_nlp_similarity():.2f}%")
 print(f"Resume Match Percentage: {calculate_match_percentage():.2f}%")
