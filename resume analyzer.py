@@ -1,11 +1,25 @@
 import re
-
 import pdfplumber
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+import tkinter as tk
+from tkinter import filedialog
+
 print("--- Resume Analyzer ---")
+
+print("Please select the resume file (PDF format) to analyze.")
+
+def select_resume():
+    root = tk.Tk()
+    root.withdraw()
+    root.attributes('-topmost', True)
+    
+    filename = filedialog.askopenfilename(title="Select Resume", filetypes=[("PDF files", "*.pdf")])
+    root.destroy()
+    return filename
+
 skills = [
     "Python",
     "Java",
@@ -50,6 +64,29 @@ skill_aliases = {
     "data structures": ["data structures", "Data Structures"],
 }
 
+def get_job_description():
+    root = tk.Tk()
+    root.title("Job Description")
+    
+    label = tk.Label(root, text="Enter the job description:")
+    label.pack()
+    
+    text_box = tk.Text(root, height=10, width=50)
+    text_box.pack()
+    
+    job_description = []
+    
+    def submit():
+        job_description.append(text_box.get("1.0", tk.END))
+        root.destroy()
+        
+    button = tk.Button(root, text="Submit", command=submit)
+    button.pack()
+    
+    root.mainloop()
+    
+    return job_description[0] if job_description else ""    
+
 def extract_resume_text(filename):
     resume_text=""
     with pdfplumber.open(filename) as pdf:
@@ -61,8 +98,14 @@ def extract_resume_text(filename):
             
     return resume_text    
 
-resume_text = extract_resume_text("Dhruv resume.pdf")
-job_description = input("Enter the job description: ")
+
+resume_file = select_resume()
+if not resume_file:
+    print("No resume file selected. Exiting.")
+    exit()
+resume_text = extract_resume_text(resume_file)
+
+job_description = get_job_description()
 
 def calculate_nlp_similarity():
     vectorizer = TfidfVectorizer()
